@@ -1,0 +1,56 @@
+%YAML:1.0
+# ORB-SLAM3 settings for the LeKiwi front camera (monocular).
+# Use spaces only, no tab characters. Both ORB-SLAM3 and the Python tools read this file.
+#
+# TODO: replace every 000.0 below with your camera calibration.
+#   OpenCV:            K = [fx 0 cx; 0 fy cy; 0 0 1], dist = [k1 k2 p1 p2 k3]
+#   ROS camera_info:   K and D hold the same numbers
+# The calibration MUST be for the same resolution as Camera.width/height. If you calibrated
+# at a different resolution with the same aspect ratio, multiply fx,cx by the width ratio
+# and fy,cy by the height ratio (leave k1..k3 unchanged).
+# Fisheye (4 coefficients k1..k4)? Use Camera.type: "KannalaBrandt8" and Camera1.k1..k4
+# instead of k1,k2,p1,p2,k3.
+
+File.version: "1.0"
+
+Camera.type: "PinHole"
+
+Camera1.fx: 334.8
+Camera1.fy: 331.8
+Camera1.cx: 325.9
+Camera1.cy: 265.0
+
+Camera1.k1: 0.0562
+Camera1.k2: -0.1433
+Camera1.p1: 0.0003
+Camera1.p2: -0.0045
+Camera1.k3: 0.0811
+
+Camera.width: 640
+Camera.height: 480
+Camera.fps: 30
+# Ignored by mono_pipe (Python sends grayscale). Used by mono_live: OpenCV gives BGR -> 0.
+Camera.RGB: 0
+
+# ORB features. Raise nFeatures to 2000 if tracking is lost often in low-texture rooms.
+ORBextractor.nFeatures: 1500
+ORBextractor.scaleFactor: 1.2
+ORBextractor.nLevels: 8
+ORBextractor.iniThFAST: 20
+ORBextractor.minThFAST: 7
+
+# Uncomment to save the map atlas on shutdown (lekiwi_map.osa in the working directory),
+# and LoadAtlasFromFile to start from a saved map later.
+# System.SaveAtlasToFile: "lekiwi_map"
+# System.LoadAtlasFromFile: "lekiwi_map"
+
+Viewer.KeyFrameSize: 0.05
+Viewer.KeyFrameLineWidth: 1.0
+Viewer.GraphLineWidth: 0.9
+Viewer.PointSize: 2.0
+Viewer.CameraSize: 0.08
+Viewer.CameraLineWidth: 3.0
+Viewer.ViewpointX: 0.0
+Viewer.ViewpointY: -0.7
+Viewer.ViewpointZ: -1.8
+Viewer.ViewpointF: 500.0

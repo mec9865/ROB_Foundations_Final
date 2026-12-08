@@ -1,0 +1,26 @@
+{
+  "scale_m_per_slam_unit": 0.8707463363106989,
+  "startup": {
+    "method": "strafe",
+    "commanded_m": 0.40359620655999606,
+    "odom_factor_y": 1.0,
+    "slam_units": 0.4635060633961545,
+    "rotation_during_strafe_deg": 1.0571663832745062
+  },
+  "map_points_saved": 8623,
+  "mount": {
+    "height_m": 0.055,
+    "tilt_deg": -3,
+    "offset_x_m": 0.011525,
+    "offset_y_m": 0.0
+  },
+  "lowest_10pct_points_median_height_m": -0.08026374324928315,
+  "floor_map": {
+    "points": 8623,
+    "png_size": [
+      156,
+      192,
+      3
+    ]
+  }
+}

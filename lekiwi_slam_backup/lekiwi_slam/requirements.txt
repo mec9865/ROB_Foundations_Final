@@ -1,0 +1,4 @@
+# Python side, on the Linux laptop. Install LeRobot itself separately (it brings its own
+# opencv and numpy):  git clone https://github.com/huggingface/lerobot && pip install -e "lerobot[lekiwi]"
+numpy
+opencv-python

@@ -1,0 +1,11 @@
+{
+  "scale_m_per_slam_unit": null,
+  "startup": {},
+  "map_points_saved": 4851,
+  "mount": {
+    "height_m": null,
+    "tilt_deg": null,
+    "offset_x_m": null,
+    "offset_y_m": 0.0
+  }
+}
