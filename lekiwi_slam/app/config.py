@@ -44,7 +44,7 @@ MAP_VIEW_EVERY = 10         # frames between map-point updates for that panel (~
 # Only used to turn the map into robot/floor coordinates. Mapping itself works without it.
 CAM_HEIGHT_M = 0.055         # TODO: lens centre height above the floor
 CAM_TILT_DEG = -3         # TODO: downward pitch of the camera (0 = level, positive = looking down)
-CAM_OFFSET_X_M = 0.011525       # TODO: lens position forward of the base centre (negative = behind)
+CAM_OFFSET_X_M = 0.13   # lens forward of the arm turning joint
 CAM_OFFSET_Y_M = 0.0        # lens position left of the base centre (negative = right)
 
 # --- Base motion ------------------------------------------------------------------------

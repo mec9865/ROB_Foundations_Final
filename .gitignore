@@ -1,1 +1,10 @@
 lekiwi_slam/mobileclip2_b.ts
+runs/
+__pycache__/
+*.pyc
+*.pt
+*.ts
+*.ply
+*.bin
+ORBvoc.txt
+build/

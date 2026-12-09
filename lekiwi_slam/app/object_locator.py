@@ -56,24 +56,34 @@ class Detector:
         self.names = [w.strip() for w in text.split(",") if w.strip()]
         self.model.set_classes(self.names, self.model.get_text_pe(self.names))
 
-    def detect(self, bgr):
-        """Best detection above the threshold, or None. self.best_score holds the best score seen."""
+    def detect(self, bgr, conf=None, near_u=None, near_px=100):
+        """Best detection above the threshold, or None. self.best_score holds the best score seen.
+        conf: threshold for this frame (default YOLO_CONF). near_u: only consider outlines whose centre
+        column is within near_px of near_u - used to keep following an object already found with a
+        lower threshold (a bottle seen end-on scores much lower than the same bottle side-on)."""
+        thr = self.conf if conf is None else conf
         r = self.model.predict(bgr, conf=0.03, imgsz=self.imgsz, verbose=False)[0]
         self.best_score = 0.0
         if r.boxes is None or len(r.boxes) == 0:
             return None
-        i = int(r.boxes.conf.argmax())
-        self.best_score = float(r.boxes.conf[i])
-        if self.best_score < self.conf:
+        confs = r.boxes.conf.cpu().numpy()
+        boxes = r.boxes.xyxy.cpu().numpy()
+        self.best_score = float(confs.max())
+        cand = np.nonzero(confs >= thr)[0]
+        if near_u is not None and len(cand):
+            cu = (boxes[cand, 0] + boxes[cand, 2]) / 2
+            cand = cand[np.abs(cu - near_u) < near_px]
+        if not len(cand):
             return None
-        box = tuple(float(v) for v in r.boxes.xyxy[i].tolist())
+        i = int(cand[np.argmax(confs[cand])])
+        box = tuple(float(v) for v in boxes[i])
         mask = np.zeros(bgr.shape[:2], np.uint8)
         if r.masks is not None and len(r.masks.xy) > i and len(r.masks.xy[i]) >= 3:
             cv2.fillPoly(mask, [np.round(r.masks.xy[i]).astype(np.int32)], 1)
         else:                                   # no outline: use the box
             x1, y1, x2, y2 = map(int, box)
             mask[y1:y2, x1:x2] = 1
-        return Detection(mask.astype(bool), box, self.best_score)
+        return Detection(mask.astype(bool), box, float(confs[i]))
 
 
 # ------------------------------------------------------------------ geometry per frame
@@ -181,12 +191,18 @@ class ObjectEstimate:
         cam = np.median(np.vstack(self.cams), axis=0)
         view = med[:2] - cam[:2]
         u = view / max(np.linalg.norm(view), 1e-9)
-        axis = None
+        axis, src, agree = None, "none", 0.0
         if len(self.axes) >= 3:                                 # average of directions (mod 180 deg)
             s, c = np.mean(np.sin(2 * np.array(self.axes))), np.mean(np.cos(2 * np.array(self.axes)))
-            if math.hypot(s, c) > 0.5:                          # the frames agree
+            agree = math.hypot(s, c)
+            if agree > 0.5:                                     # the frames agree
                 a = math.atan2(s, c) / 2
-                axis = np.array([math.cos(a), math.sin(a)])
+                axis, src = np.array([math.cos(a), math.sin(a)]), "outline"
+        # With the camera only a few cm above the floor, the outline's direction is fragile (the rays to
+        # its ends graze the floor). Second opinion: how the tracked points themselves spread on the floor.
+        p_axis, p_len, p_wid = self._points_axis(P, med)
+        if axis is None and p_axis is not None and p_len >= max(0.10, 3 * radius):
+            axis, src = p_axis, "points"
         if axis is not None:                                    # visible side -> axis: move across the axis,
             back = np.array([-axis[1], axis[0]])                # away from the camera
             back = back if back @ u > 0 else -back
@@ -198,10 +214,65 @@ class ObjectEstimate:
         # near end is visible, so the centre along the bottle is unknown. The caller should not grasp.
         end_on = axis is None
         return dict(centre=np.r_[centre_xy, radius], surface=med, radius=radius, height_top=top, axis=axis,
-                    n_points=n, frames=self.frames, spread=spread, view_dir=u, end_on=end_on)
+                    n_points=n, frames=self.frames, spread=spread, view_dir=u, end_on=end_on,
+                    axis_source=src, axis_frames=len(self.axes), axis_agree=agree,
+                    points_length=p_len, points_width=p_wid)
+
+    @staticmethod
+    def _points_axis(P, med):
+        """Long direction of the tracked points on the floor (unit x, y or None), their length and width
+        (about the full extent, from the spread). Points > 20 cm from the middle are ignored."""
+        Q = P[np.linalg.norm(P[:, :2] - med[:2], axis=1) < 0.20][:, :2]
+        Q = np.unique(np.round(Q, 3), axis=0)
+        if len(Q) < 6:
+            return None, 0.0, 0.0
+        ev, evec = np.linalg.eigh(np.cov((Q - Q.mean(axis=0)).T))
+        length, width = 2 * math.sqrt(3 * max(ev[1], 0)), 2 * math.sqrt(3 * max(ev[0], 0))
+        if width > 0 and length / width < 2.0:
+            return None, length, width
+        v = evec[:, 1]
+        return v / np.linalg.norm(v), length, width
 
     def ready(self):
         return self.frames >= C.OBJ_MIN_FRAMES and self.n_distinct() >= C.OBJ_MIN_POINTS
+
+
+def floor_scale_ratio(P_floor, cam_pos, cam_height, max_range=1.5, min_pts=30):
+    """Scale check that doesn't depend on the wheels: see floor_check(). Returns only the ratio."""
+    r = floor_check(P_floor, cam_pos, cam_height, None, max_range, min_pts)
+    return None if r is None else r[0]
+
+
+def floor_check(P_floor, cam_pos, cam_height, cam_forward_xy=None, max_range=1.5, min_pts=30):
+    """Fit a plane to the tracked FLOOR points. Returns (ratio, pitch_deg) or None (plain floor):
+    ratio = the camera's measured height above that plane / the real one (CAM_HEIGHT_M):
+      1.10 = every SLAM distance comes out 10% too long (scale), independent of the wheels.
+    pitch_deg = how much the floor seems to rise straight ahead of the camera. The real floor is flat,
+      so this is how far CAM_TILT_DEG is off: the right value is CAM_TILT_DEG + pitch_deg."""
+    if P_floor is None or len(P_floor) < min_pts:
+        return None
+    d = np.linalg.norm(P_floor[:, :2] - cam_pos[:2], axis=1)
+    Q = P_floor[(np.abs(P_floor[:, 2]) < 0.03) & (d < max_range)]
+    if len(Q) < min_pts:
+        return None
+    keep = np.ones(len(Q), bool)
+    for _ in range(3):                                    # least-squares plane, drop the worst, refit
+        A = np.c_[Q[keep, 0], Q[keep, 1], np.ones(keep.sum())]
+        coef, *_ = np.linalg.lstsq(A, Q[keep, 2], rcond=None)
+        res = np.abs(np.c_[Q[:, 0], Q[:, 1], np.ones(len(Q))] @ coef - Q[:, 2])
+        keep = res < max(0.006, 2.5 * np.median(res))
+        if keep.sum() < min_pts:
+            return None
+    a, b, c = coef
+    h = (cam_pos[2] - a * cam_pos[0] - b * cam_pos[1] - c) / math.sqrt(1 + a * a + b * b)
+    if h <= 0:
+        return None
+    pitch = None
+    if cam_forward_xy is not None:
+        fwd = np.asarray(cam_forward_xy, float)
+        fwd = fwd / max(np.linalg.norm(fwd), 1e-9)
+        pitch = math.degrees(math.atan(a * fwd[0] + b * fwd[1]))
+    return float(h / cam_height), pitch
 
 
 def process_frame(det, tracked_world, Twc, floor, K, dist):

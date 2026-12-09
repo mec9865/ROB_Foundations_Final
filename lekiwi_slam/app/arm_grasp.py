@@ -295,6 +295,19 @@ class ArmMover:
         self.robot = robot
         self.check = check               # called every step; raise to abort (e.g. ESC pressed)
         self.cmd = self.read()
+        self.last = None                 # (how the last move ended, seconds, joint error)
+        self.log = []                    # (name, how, seconds) of the moves done through step()
+
+    def step(self, name, target6, **kw):
+        """move_to() that keeps a record; slow moves are reported with the joint that held it up."""
+        meas = self.move_to(target6, **kw)
+        how, dt, err = self.last
+        self.log.append((name, how, dt))
+        if dt > 2.0:
+            names = ["pan", "lift", "elbow", "wrist flex", "roll", "gripper"]
+            j = int(np.argmax(np.abs(err)))
+            print(f"[arm] '{name}' took {dt:.1f} s ({how}; {names[j]} {err[j]:+.0f} deg from target)")
+        return meas
 
     def read(self):
         obs = self.robot.observe()
@@ -305,28 +318,39 @@ class ArmMover:
         self.robot.arm_hold.update({k: float(v) for k, v in zip(ARM_KEYS, self.cmd)})
         self.robot.send(0.0, 0.0, 0.0)
 
-    def move_to(self, target6, timeout=6.0, settle=True):
-        """settle=True: finished within 2.5 deg, or once the arm stops moving (gravity / a held object
-        can hold a joint a few degrees short). settle=False: pass through at 8 deg (waypoints)."""
+    def move_to(self, target6, timeout=None, settle=True):
+        """settle=True: finished within 2.5 deg; settle=False: pass through at 8 deg (waypoints).
+        Either way it also finishes once the arm has stopped moving: gravity or a held bottle can keep a
+        joint several degrees short of where it was sent, and waiting for it would only waste time."""
         target6 = np.asarray(target6, float)
+        timeout = timeout if timeout is not None else (6.0 if settle else 3.0)
         step_lim = C.ARM_MAX_STEP_DEG
         t0 = time.monotonic()
-        hist = []
+        hist, prev = [], None
         while True:
             meas = self.read()
             now = time.monotonic()
+            # never command more than 4 steps beyond the real joint: enough for a loaded joint to pull
+            # through its sag, small enough that a blocked joint never gets a big jump
             cmd = np.clip(self.cmd + np.clip(target6 - self.cmd, -step_lim, step_lim),
-                          meas - 2 * step_lim, meas + 2 * step_lim)
+                          meas - 4 * step_lim, meas + 4 * step_lim)
             self.send(cmd)
             if self.check is not None:
                 self.check()
             done_cmd = np.allclose(cmd, target6, atol=0.01)
+            stuck_cmd = prev is not None and np.abs(cmd - prev).max() < 0.05     # held back by the clip
+            prev = cmd
             err = np.abs(meas[:5] - target6[:5]).max()
             hist = [(t, m) for t, m in hist if now - t < 0.4] + [(now, meas)]
             stopped = now - hist[0][0] > 0.3 and np.abs(meas[:5] - hist[0][1][:5]).max() < 0.4
-            if done_cmd and (err < (2.5 if settle else 8.0) or (settle and stopped)):
+            if done_cmd and err < (2.5 if settle else 8.0):
+                self.last = ("reached", now - t0, meas - target6)
+                return meas
+            if stopped and (done_cmd or stuck_cmd) and now - t0 > 0.4:
+                self.last = ("stopped short", now - t0, meas - target6)
                 return meas
             if now - t0 > timeout:
+                self.last = ("TIMED OUT", now - t0, meas - target6)
                 return meas
             time.sleep(1.0 / C.ARM_RATE_HZ)
 
@@ -335,27 +359,31 @@ def run_grasp(mover, plan, rest6):
     """open -> above -> down -> close -> lift. Returns the gripper reading after closing."""
     q = dict(plan["path"])
     g_open, g_closed = C.GRIPPER_OPEN, C.GRIPPER_CLOSED
-    mover.move_to(np.r_[np.asarray(rest6)[:5], g_open], timeout=2)
+    mover.step("open", np.r_[np.asarray(rest6)[:5], g_open], timeout=2)
     for name in ("over", "above", "in 1", "in 2"):
         if name in q:
-            mover.move_to(np.r_[q[name], g_open], settle=False)
-    mover.move_to(np.r_[q["grasp"], g_open])
-    mover.move_to(np.r_[q["grasp"], g_closed], timeout=2)
+            mover.step(name, np.r_[q[name], g_open], settle=False)
+    mover.step("grasp", np.r_[q["grasp"], g_open])
+    mover.step("close", np.r_[q["grasp"], g_closed], timeout=2)
     time.sleep(0.4)
     g = mover.read()[5]
-    mover.move_to(np.r_[q["lift"], g_closed], settle=False)
+    mover.step("lift", np.r_[q["lift"], g_closed], settle=False)
     return g
 
 
 def put_back(mover, plan, rest6):
+    """From rest (holding it): over -> straight down -> open -> straight up -> rest."""
     q = dict(plan["path"])
     g_open, g_closed = C.GRIPPER_OPEN, C.GRIPPER_CLOSED
+    t0 = time.monotonic()
     for name in ("over", "above", "in 1", "in 2"):
         if name in q:
-            mover.move_to(np.r_[q[name], g_closed], settle=False)
-    mover.move_to(np.r_[q["grasp"], g_closed])
-    mover.move_to(np.r_[q["grasp"], g_open], timeout=1.5)
-    mover.move_to(np.r_[q["above"], g_open], settle=False)
+            mover.step("down: " + name, np.r_[q[name], g_closed], settle=False)
+    mover.step("down: on the floor", np.r_[q["grasp"], g_closed])
+    mover.step("release", np.r_[q["grasp"], g_open], timeout=1.0)
+    t_rel = time.monotonic() - t0
+    mover.step("up: above", np.r_[q["above"], g_open], settle=False)
     if "over" in q:
-        mover.move_to(np.r_[q["over"], g_open], settle=False)
-    mover.move_to(np.r_[np.asarray(rest6)[:5], g_open])
+        mover.step("up: over", np.r_[q["over"], g_open], settle=False)
+    mover.step("rest", np.r_[np.asarray(rest6)[:5], g_open])
+    print(f"[arm] put down and released in {t_rel:.1f} s, back at rest after {time.monotonic() - t0:.1f} s")
