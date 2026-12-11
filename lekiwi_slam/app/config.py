@@ -43,8 +43,8 @@ MAP_VIEW_EVERY = 10         # frames between map-point updates for that panel (~
 # --- Camera mount (measure on the robot) ------------------------------------------------
 # Only used to turn the map into robot/floor coordinates. Mapping itself works without it.
 CAM_HEIGHT_M = 0.055         # TODO: lens centre height above the floor
-CAM_TILT_DEG = -3         # TODO: downward pitch of the camera (0 = level, positive = looking down)
-CAM_OFFSET_X_M = 0.13   # lens forward of the arm turning joint
+CAM_TILT_DEG = -10         # TODO: downward pitch of the camera (0 = level, positive = looking down)
+CAM_OFFSET_X_M = 0.06   # lens forward of the arm swivel (measured 2026-12-10)
 CAM_OFFSET_Y_M = 0.0        # lens position left of the base centre (negative = right)
 
 # --- Base motion ------------------------------------------------------------------------
@@ -102,7 +102,7 @@ REACH_TARGET_X_M = 0.27             # drive until the object is here in the base
 REACH_TARGET_Y_M = 0.0
 REACH_TOL_M = 0.02
 APPROACH_SPEED_MPS = 0.05
-GRASP_TIP_ABOVE_FLOOR_M = 0.015     # fixed fingertip height when closing on a lying bottle
+GRASP_TIP_ABOVE_FLOOR_M = 0.025     # fixed fingertip height when closing on a lying bottle
 GRASP_JAW_CLEARANCE_M = 0.008       # gap between the fixed finger and the object before closing
 GRASP_APPROACH_M = 0.08             # come straight down from this high above the grasp
 GRASP_LIFT_M = 0.10

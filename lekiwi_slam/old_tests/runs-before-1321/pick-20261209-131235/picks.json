@@ -1,0 +1,110 @@
+[
+  {
+    "trial": 1,
+    "word": "water bottle, bottle",
+    "run": "pick-20261209-131235",
+    "time": "2026-12-09 13:13:18",
+    "startup": {
+      "scale": 0.68749012832597,
+      "rotation_deg": 2.357186382938327,
+      "tracked_points": 535,
+      "slam_restarts": 1
+    },
+    "options": {
+      "eval": false,
+      "no_search": false,
+      "no_approach": false,
+      "no_reapproach": false,
+      "no_arm": false,
+      "cam_offset_x": 0.13,
+      "cam_tilt": -3,
+      "yolo_conf": 0.08
+    },
+    "outcome": "not found",
+    "t_find_s": 27.8,
+    "find": {
+      "best_score": 0.7530891299247742,
+      "searched_deg": 30.941110343510616,
+      "n_points": 0,
+      "frames": 0,
+      "why": "YOLO sees it but SLAM has no points on it at all - if the start-up printed a scale warning, the map is bad: run again"
+    },
+    "t_total_s": 27.8
+  },
+  {
+    "trial": 2,
+    "word": "water bottle, bottle",
+    "run": "pick-20261209-131235",
+    "time": "2026-12-09 13:13:50",
+    "startup": {
+      "scale": 0.68749012832597,
+      "rotation_deg": 2.357186382938327,
+      "tracked_points": 535,
+      "slam_restarts": 1
+    },
+    "options": {
+      "eval": false,
+      "no_search": false,
+      "no_approach": false,
+      "no_reapproach": false,
+      "no_arm": false,
+      "cam_offset_x": 0.13,
+      "cam_tilt": -3,
+      "yolo_conf": 0.08
+    },
+    "outcome": "picked up",
+    "t_find_s": 35.4,
+    "find": {
+      "best_score": 0.9413802027702332,
+      "searched_deg": 2.731274572743814,
+      "n_points": 39,
+      "frames": 4,
+      "why": ""
+    },
+    "first": {
+      "x_cm": 57.96015073954746,
+      "y_cm": 20.964634547269636,
+      "angle_deg": -110.78224835633074,
+      "radius_cm": 1.6453097994762884,
+      "n_points": 39,
+      "frames": 4,
+      "axis_source": "outline",
+      "axis_agree": 0.9918577049325228,
+      "floor_k": 1.76460590961581,
+      "floor_pitch": 0.7801652284274155
+    },
+    "t_approach_s": 19.2,
+    "centre_base": [
+      0.26489561791424643,
+      -0.019511958931339952
+    ],
+    "axis_base": [
+      -0.40503987250298784,
+      -0.914299022028769
+    ],
+    "radius": 0.015,
+    "n_points": 251,
+    "frames": 8,
+    "floor_k": 0.5081046992003468,
+    "floor_pitch": -1.9400052488552797,
+    "scale": 0.68749012832597,
+    "t_plan_s": 4.6,
+    "plan": {
+      "tip": [
+        0.2440110288363256,
+        -0.009876921876590748,
+        -0.04121898832199944
+      ],
+      "roll": 74.0,
+      "trim": [
+        0.0,
+        0.0
+      ]
+    },
+    "t_grasp_s": 8.6,
+    "holding": true,
+    "gripper_reading": 12.046543463381246,
+    "t_putdown_s": 8.6,
+    "t_total_s": 86.9
+  }
+]

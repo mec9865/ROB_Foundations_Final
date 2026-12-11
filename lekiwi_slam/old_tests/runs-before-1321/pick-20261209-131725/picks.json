@@ -1,0 +1,130 @@
+[
+  {
+    "trial": 1,
+    "word": "tissue box",
+    "run": "pick-20261209-131725",
+    "time": "2026-12-09 13:17:40",
+    "startup": {
+      "scale": 0.7789885250455079,
+      "rotation_deg": 6.079706429877659,
+      "tracked_points": 565,
+      "slam_restarts": 0
+    },
+    "options": {
+      "eval": false,
+      "no_search": false,
+      "no_approach": false,
+      "no_reapproach": false,
+      "no_arm": false,
+      "cam_offset_x": 0.13,
+      "cam_tilt": -3,
+      "yolo_conf": 0.08
+    },
+    "outcome": "end-on (no direction)",
+    "t_find_s": 19.1,
+    "find": {
+      "best_score": 0.3082083463668823,
+      "searched_deg": 14.131546789160126,
+      "n_points": 50,
+      "frames": 8,
+      "why": ""
+    },
+    "t_total_s": 19.1
+  },
+  {
+    "trial": 2,
+    "word": "tissue box",
+    "run": "pick-20261209-131725",
+    "time": "2026-12-09 13:18:03",
+    "startup": {
+      "scale": 0.7789885250455079,
+      "rotation_deg": 6.079706429877659,
+      "tracked_points": 565,
+      "slam_restarts": 0
+    },
+    "options": {
+      "eval": false,
+      "no_search": false,
+      "no_approach": false,
+      "no_reapproach": false,
+      "no_arm": false,
+      "cam_offset_x": 0.13,
+      "cam_tilt": -3,
+      "yolo_conf": 0.08
+    },
+    "outcome": "end-on (no direction)",
+    "t_find_s": 15.9,
+    "find": {
+      "best_score": 0.225323885679245,
+      "searched_deg": 13.867878134217733,
+      "n_points": 73,
+      "frames": 8,
+      "why": ""
+    },
+    "t_total_s": 15.9
+  },
+  {
+    "trial": 3,
+    "word": "tissue box",
+    "run": "pick-20261209-131725",
+    "time": "2026-12-09 13:18:28",
+    "startup": {
+      "scale": 0.7789885250455079,
+      "rotation_deg": 6.079706429877659,
+      "tracked_points": 565,
+      "slam_restarts": 0
+    },
+    "options": {
+      "eval": false,
+      "no_search": false,
+      "no_approach": false,
+      "no_reapproach": false,
+      "no_arm": false,
+      "cam_offset_x": 0.13,
+      "cam_tilt": -3,
+      "yolo_conf": 0.08
+    },
+    "outcome": "end-on (no direction)",
+    "t_find_s": 15.4,
+    "find": {
+      "best_score": 0.2106735110282898,
+      "searched_deg": 22.48973107542554,
+      "n_points": 67,
+      "frames": 8,
+      "why": ""
+    },
+    "t_total_s": 15.4
+  },
+  {
+    "trial": 4,
+    "word": "tissue box",
+    "run": "pick-20261209-131725",
+    "time": "2026-12-09 13:18:54",
+    "startup": {
+      "scale": 0.7789885250455079,
+      "rotation_deg": 6.079706429877659,
+      "tracked_points": 565,
+      "slam_restarts": 0
+    },
+    "options": {
+      "eval": false,
+      "no_search": false,
+      "no_approach": false,
+      "no_reapproach": false,
+      "no_arm": false,
+      "cam_offset_x": 0.13,
+      "cam_tilt": -3,
+      "yolo_conf": 0.08
+    },
+    "outcome": "end-on (no direction)",
+    "t_find_s": 17.5,
+    "find": {
+      "best_score": 0.6107067465782166,
+      "searched_deg": 20.07340309358989,
+      "n_points": 148,
+      "frames": 8,
+      "why": ""
+    },
+    "t_total_s": 17.5
+  }
+]

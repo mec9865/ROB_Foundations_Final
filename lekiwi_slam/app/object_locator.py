@@ -252,7 +252,7 @@ def floor_check(P_floor, cam_pos, cam_height, cam_forward_xy=None, max_range=1.5
     if P_floor is None or len(P_floor) < min_pts:
         return None
     d = np.linalg.norm(P_floor[:, :2] - cam_pos[:2], axis=1)
-    Q = P_floor[(np.abs(P_floor[:, 2]) < 0.03) & (d < max_range)]
+    Q = P_floor[(P_floor[:, 2] < 0.035) & (P_floor[:, 2] > -0.20) & (d < max_range)]   # a wrong scale moves the floor up/down
     if len(Q) < min_pts:
         return None
     keep = np.ones(len(Q), bool)

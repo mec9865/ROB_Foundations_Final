@@ -1,0 +1,148 @@
+[
+  {
+    "trial": 1,
+    "word": "water bottle, bottle",
+    "run": "pick-20261209-130721",
+    "time": "2026-12-09 13:07:37",
+    "startup": {
+      "scale": 0.7890106237475414,
+      "rotation_deg": 2.244677727780762,
+      "tracked_points": 542,
+      "slam_restarts": 0
+    },
+    "options": {
+      "eval": true,
+      "no_search": true,
+      "no_approach": true,
+      "no_reapproach": false,
+      "no_arm": true,
+      "cam_offset_x": 0.13,
+      "cam_tilt": -3,
+      "yolo_conf": 0.08
+    },
+    "outcome": "no grasp plan",
+    "t_find_s": 12.2,
+    "find": {
+      "best_score": 0.863252580165863,
+      "searched_deg": 0.8670885594183346,
+      "n_points": 20,
+      "frames": 8,
+      "why": ""
+    },
+    "first": {
+      "x_cm": 62.640429594028156,
+      "y_cm": 21.78513899912433,
+      "angle_deg": -80.58685863903929,
+      "radius_cm": 1.5,
+      "n_points": 20,
+      "frames": 8,
+      "axis_source": "outline",
+      "axis_agree": 0.9974164172048795,
+      "floor_k": 1.7334519689583656,
+      "floor_pitch": 3.273227147276818
+    },
+    "first_truth": {
+      "true_x_cm": 38.0,
+      "true_y_cm": 29.0,
+      "true_angle_deg": 90.0,
+      "true_range_cm": 47.80167361086848,
+      "err_x_cm": 24.640429594028156,
+      "err_y_cm": -7.214861000875667,
+      "err_dist_cm": 25.674987630770442,
+      "err_across_cm": -24.640429594028156,
+      "err_along_cm": -7.214861000875665,
+      "err_angle_deg": 9.413141360960708
+    },
+    "t_approach_s": 0.0,
+    "centre_base": [
+      0.6264042959402816,
+      0.21785138999124332
+    ],
+    "axis_base": [
+      0.16355223815139,
+      -0.9865346752120125
+    ],
+    "radius": 0.015,
+    "n_points": 20,
+    "frames": 8,
+    "floor_k": 1.7334519689583656,
+    "floor_pitch": 3.273227147276818,
+    "scale": 0.7890106237475414,
+    "t_plan_s": 13.9,
+    "no_plan_reason": "the grasp point is out of the arm's reach (220 mm short). Drive closer (or move the object) and try again.",
+    "t_total_s": 113.1
+  },
+  {
+    "trial": 2,
+    "word": "water bottle, bottle",
+    "run": "pick-20261209-130721",
+    "time": "2026-12-09 13:09:42",
+    "startup": {
+      "scale": 0.7890106237475414,
+      "rotation_deg": 2.244677727780762,
+      "tracked_points": 542,
+      "slam_restarts": 0
+    },
+    "options": {
+      "eval": true,
+      "no_search": true,
+      "no_approach": true,
+      "no_reapproach": false,
+      "no_arm": true,
+      "cam_offset_x": 0.13,
+      "cam_tilt": -3,
+      "yolo_conf": 0.08
+    },
+    "outcome": "no grasp plan",
+    "t_find_s": 7.5,
+    "find": {
+      "best_score": 0.8909196257591248,
+      "searched_deg": 0.44247285994063645,
+      "n_points": 25,
+      "frames": 8,
+      "why": ""
+    },
+    "first": {
+      "x_cm": 62.93112359461666,
+      "y_cm": 19.35728325538853,
+      "angle_deg": -79.4143787918234,
+      "radius_cm": 1.5,
+      "n_points": 25,
+      "frames": 8,
+      "axis_source": "outline",
+      "axis_agree": 0.9972791886287664,
+      "floor_k": 1.700828969594635,
+      "floor_pitch": 3.2458149353426426
+    },
+    "first_truth": {
+      "true_x_cm": 52.0,
+      "true_y_cm": 20.0,
+      "true_angle_deg": 80.0,
+      "true_range_cm": 55.71355310873648,
+      "err_x_cm": 10.931123594616654,
+      "err_y_cm": -0.6427167446114712,
+      "err_dist_cm": 10.950002185140827,
+      "err_across_cm": -10.876661856570962,
+      "err_along_cm": 1.2652172589730237,
+      "err_angle_deg": 20.585621208176605
+    },
+    "t_approach_s": 0.0,
+    "centre_base": [
+      0.6293112359461666,
+      0.1935728325538853
+    ],
+    "axis_base": [
+      0.18370467006096253,
+      -0.9829814821235408
+    ],
+    "radius": 0.015,
+    "n_points": 25,
+    "frames": 8,
+    "floor_k": 1.700828969594635,
+    "floor_pitch": 3.2458149353426426,
+    "scale": 0.7890106237475414,
+    "t_plan_s": 13.7,
+    "no_plan_reason": "the grasp point is out of the arm's reach (177 mm short). Drive closer (or move the object) and try again.",
+    "t_total_s": 75.7
+  }
+]
